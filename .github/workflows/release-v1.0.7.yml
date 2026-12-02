@@ -1,0 +1,30 @@
+name: Publicar TPV Windows 1.0.7
+on:
+  push:
+    branches: [Principal]
+    paths: ['.github/workflows/release-v1.0.7.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ASSET: Telconaudit-TPV-Hosteleria-1.0.7-Setup.exe
+    steps:
+      - name: Publicar el instalador de producción
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            "https://raw.githubusercontent.com/$GH_REPO/6963ee40f100e61fd96d2a306f47fbc6ccfcf8a1/dist/$ASSET" -o "$ASSET"
+          printf '%s  %s\n' '29698f1d58b76a86a8bd8a1844b0074dc566370a193103a9f3b79ef958126500' "$ASSET" | sha256sum --check
+          if gh release view v1.0.7 >/dev/null 2>&1; then
+            gh release upload v1.0.7 "$ASSET"
+          else
+            gh release create v1.0.7 "$ASSET" --target 6963ee40f100e61fd96d2a306f47fbc6ccfcf8a1 \
+              --title 'Telconaudit TPV Hostelería 1.0.7' \
+              --notes 'Instalador para Windows conectado al entorno de producción de Telconaudit Business.'
+          fi
